@@ -1,0 +1,31 @@
+[project]
+name = "mathink"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Narendra Mudigal", email = "narendrapr@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "antlr4-python3-runtime==4.11",
+    "datasets>=5.2.0",
+    "editdistance>=0.8.1",
+    "huggingface-hub>=2.6.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
+    "openai>=3.66.0",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+    "pytest>=9.2.0",
+    "sympy>=1.14.0",
+    "tqdm>=4.70.1",
+    "wandb>=0.31.3",
+]
+
+[project.scripts]
+mathink = "mathink:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
