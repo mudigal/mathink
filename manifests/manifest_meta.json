@@ -1,0 +1,12 @@
+{
+  "render": {
+    "height": 128,
+    "pad": 8,
+    "width_px": 4
+  },
+  "seed": 42,
+  "source": "MathWriting 2024 (CC BY-NC-SA 4.0)",
+  "dev_300.jsonl": "88dede29f0275cc4",
+  "test_1k.jsonl": "bc533d353911247e",
+  "test_full.jsonl": "f0159ef0e1ec21ec"
+}

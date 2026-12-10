@@ -12,7 +12,7 @@ def read_inkml(path):
         strokes.append(pts)
     return ann, strokes
 
-def rasterize(strokes, height=128, pad=8, width_px=5):
+def rasterize(strokes, height=128, pad=8, width_px=4):
     xs = [x for s in strokes for x, _ in s]; ys = [y for s in strokes for _, y in s]
     x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
     scale = (height - 2 * pad) / max(y1 - y0, 1e-6)

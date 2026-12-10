@@ -11,7 +11,44 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync                        # install dependencies from uv.lock
 bash scripts/get_data.sh       # download MathWriting dataset (~2.9 GB)
+uv run python scripts/build_manifests.py   # render PNGs + freeze splits
 ```
+
+## Evaluation
+
+Run any model against a manifest:
+
+```bash
+# sanity checks (no GPU, no API key needed)
+uv run python -m mathink.evaluate --model oracle --manifest manifests/dev_300.jsonl
+uv run python -m mathink.evaluate --model fake   --manifest manifests/dev_300.jsonl
+
+# real model via OpenAI-compatible API (vLLM, OpenAI, etc.)
+uv run python -m mathink.evaluate --model openai-compat --model-id gpt-4o \
+    --manifest manifests/test_1k.jsonl
+```
+
+Results (predictions, summary JSON, markdown table) are saved to `results/<model>/<timestamp>/`.
+
+### Metrics
+
+| Metric | Meaning |
+|---|---|
+| CER ↓ | Character error rate on normalized LaTeX (primary metric) |
+| CER (raw) ↓ | Character error rate on raw LaTeX, before normalization |
+| Exact ↑ | Prediction matches reference exactly |
+| Normalized ↑ | Match after stripping spacing and style commands |
+| SymPy equiv. ↑ | Mathematically equivalent (with parse rate: share of samples where SymPy could parse the reference) |
+| Renders ↑ | Valid LaTeX (tested via matplotlib's mathtext — covers a subset of LaTeX) |
+
+### Baseline results (dev_300)
+
+| Model  |   n | CER ↓ | CER (raw) ↓ | Exact ↑ | Normalized ↑ | SymPy equiv. ↑ (parse rate) | Renders ↑ |
+|--------|----:|------:|------------:|--------:|--------------:|----------------------------:|----------:|
+| oracle | 300 | 0.000 |       0.000 | 100.0%  |        100.0% |                 100.0% (77%) |     87.3% |
+| fake   | 300 | 0.065 |       0.065 |   0.0%  |          0.0% |                  23.5% (77%) |     36.7% |
+
+*Oracle returns the ground truth; fake drops the last character. Real-model results coming in session 4.*
 
 ## Dataset
 
@@ -21,7 +58,7 @@ Each sample has a raw LaTeX label and a **normalized label** — the normalized 
 
 ### Frozen splits
 
-We fix three evaluation manifests (seed 42, committed in `manifests/`):
+Three evaluation manifests (seed 42, committed in `manifests/`). Image paths in the manifests are relative to the repo root — run `build_manifests.py` to render the PNGs before evaluating.
 
 | Manifest | Source split | Samples | Purpose |
 |---|---|---|---|
@@ -29,10 +66,10 @@ We fix three evaluation manifests (seed 42, committed in `manifests/`):
 | `dev_300.jsonl` | valid | 300 | Prompt/parameter tuning only |
 | `test_full.jsonl` | test | all | Final headline number at project end |
 
-Build them (also renders the PNGs):
+## Tests
 
 ```bash
-uv run python scripts/build_manifests.py
+uv run pytest tests/ -v
 ```
 
 ## Project structure
@@ -40,14 +77,14 @@ uv run python scripts/build_manifests.py
 ```
 mathink/
   ink.py              # InkML parsing + rasterization
-  metrics.py          # scoring (planned)
-  normalize.py        # LaTeX normalization (planned)
-  models.py           # VLM adapters (planned)
-  evaluate.py         # evaluation runner (planned)
+  metrics.py          # scoring + normalization (CER, exact, normalized, SymPy, renders)
+  models.py           # model adapters: oracle, fake, OpenAI-compatible
+  evaluate.py         # evaluation runner: model × manifest → results
 manifests/            # frozen sample-ID lists (committed)
 data/                 # raw archives + rendered PNGs (git-ignored)
-results/              # per-run JSON + markdown tables (git-ignored)
+results/              # summaries + tables committed; predictions git-ignored
 scripts/              # data download, manifest building, utilities
+tests/                # pytest tests for metrics and models
 ```
 
 ## License

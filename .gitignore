@@ -7,6 +7,5 @@ build/
 .env
 .DS_Store
 data/
-results/
-manifests/
+results/**/predictions.jsonl
 wandb/

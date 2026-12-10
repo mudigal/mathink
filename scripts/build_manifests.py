@@ -1,6 +1,7 @@
 import sys, json, random, hashlib
 sys.path.insert(0, ".")
 from pathlib import Path
+from PIL import Image
 from mathink.ink import read_inkml, rasterize
 
 SRC = Path("data/mathwriting-2024")          # full dataset folder (check the name)
@@ -20,8 +21,11 @@ def build(split, n, out_name):
             ann, strokes = read_inkml(f)
             img_path = IMG / split / f"{f.stem}.png"
             if not img_path.exists():
-                rasterize(strokes, **RENDER).save(img_path)
-            w, h = rasterize(strokes, **RENDER).size if not img_path.exists() else __import__("PIL.Image").Image.open(img_path).size
+                img = rasterize(strokes, **RENDER)
+                img.save(img_path)
+            else:
+                img = Image.open(img_path)
+            w, h = img.size
             fh.write(json.dumps({
                 "sample_id": f.stem, "split": split,
                 "normalized_label": ann["normalizedLabel"], "label": ann["label"],
