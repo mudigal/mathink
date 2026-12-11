@@ -12,6 +12,11 @@
 - Never commit debug runs (--limit 20, smoke tests) or superseded runs.
 - Link each README table row to its run folder so reviewers can trace numbers to predictions.
 
+## Baseline roles
+- **Gemini 3.8 Flash (API)** — ceiling: best accuracy, the target to close the gap against.
+- **Qwen2.5-VL-3B on vLLM** — starting line: the open model to improve in later sessions.
+- **Qwen2.5-VL-3B, 4-bit, llama.cpp** — on-device reference: runs on a laptop without a GPU.
+
 ## Writing Style
 - Everything written must be crisp, clear, and to the point — no filler, no jargon walls, no over-explanation.
 - This applies to: commit messages, PR descriptions, code comments, README, and any other docs.
