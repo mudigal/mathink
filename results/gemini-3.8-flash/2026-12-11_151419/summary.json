@@ -1,0 +1,56 @@
+{
+  "n": 1000,
+  "cer": {
+    "mean": 0.1501,
+    "ci95": [
+      0.1346,
+      0.1657
+    ]
+  },
+  "cer_raw": {
+    "mean": 0.3654,
+    "ci95": [
+      0.3474,
+      0.3828
+    ]
+  },
+  "exact": {
+    "mean": 0.031,
+    "ci95": [
+      0.021,
+      0.042
+    ]
+  },
+  "norm_match": {
+    "mean": 0.464,
+    "ci95": [
+      0.434,
+      0.496
+    ]
+  },
+  "renders": {
+    "mean": 0.937,
+    "ci95": [
+      0.922,
+      0.952
+    ]
+  },
+  "sympy": {
+    "mean": 0.5952,
+    "ci95": [
+      0.5614,
+      0.6291
+    ],
+    "parse_rate": 0.798
+  },
+  "latency_s": {
+    "p50": 5.966,
+    "p95": 38.39
+  },
+  "cer_corpus": 0.1499,
+  "cer_median": 0.04,
+  "truncated": 0.008,
+  "model": "gemini-3.8-flash",
+  "manifest": "manifests/test_1k.jsonl",
+  "temperature": 0.0
+}

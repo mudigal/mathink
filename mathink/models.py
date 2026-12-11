@@ -12,10 +12,13 @@ PROMPT = ("Transcribe the handwritten mathematical expression in this image "
 class Model:
     """The shape every adapter follows."""
     name = "base"
-    last_finish_reason = None
 
     def predict(self, image: Image.Image, ref: str | None = None) -> str:
         raise NotImplementedError      # each adapter must write its own version
+
+    def predict_with_meta(self, image, ref=None):
+        """Return (text, finish_reason). Test models have no finish reason."""
+        return self.predict(image, ref), None
 
 
 class OracleModel(Model):
@@ -49,7 +52,7 @@ class OpenAICompatModel(Model):
             raise ValueError(f"Set {api_key_env} or pass --base-url for a local server")
         self.client = OpenAI(base_url=base_url, api_key=api_key or "EMPTY")
 
-    def predict(self, image, ref=None):      # ref is ignored: a real model never sees the answer
+    def predict_with_meta(self, image, ref=None):      # ref is ignored: a real model never sees the answer
         buf = io.BytesIO()
         image.save(buf, format="PNG")        # write the image into memory as a PNG
         b64 = base64.b64encode(buf.getvalue()).decode()
@@ -64,8 +67,10 @@ class OpenAICompatModel(Model):
         )
 
         choice = response.choices[0]
-        self.last_finish_reason = choice.finish_reason     # "stop" = finished, "length" = cut off
-        return choice.message.content or ""
+        return choice.message.content or "", choice.finish_reason
+
+    def predict(self, image, ref=None):
+        return self.predict_with_meta(image, ref)[0]
 
 
 def get_model(kind, **kwargs):

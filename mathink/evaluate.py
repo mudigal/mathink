@@ -14,6 +14,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from concurrent.futures import ThreadPoolExecutor
+
 from PIL import Image
 
 from mathink.metrics import clean_output, score
@@ -88,6 +90,16 @@ def to_terminal(model_name, s):
     sep = "".join("-" * w for w in widths)
     return f"{header}\n{sep}\n{row}"
 
+def ask(model, row):
+    """Runs in a worker thread: load the image, call the model, time it."""
+    image = Image.open(row["image"]).convert("RGB")
+    start = time.perf_counter()
+    try:
+        raw, finish = model.predict_with_meta(image, ref=row["normalized_label"])
+    except Exception as e:
+        print(f"  error on {row['sample_id']}: {e}")
+        raw, finish = "", "error"
+    return raw, finish, time.perf_counter() - start
 
 def main():
     # 1. Read the command-line options
@@ -100,6 +112,7 @@ def main():
     p.add_argument("--limit", type=int, help="only the first N samples, for quick tests")
     p.add_argument("--temperature", type=float, default=0.0)
     p.add_argument("--max-tokens", type=int, default=1024, help="max output tokens (default 1024)")
+    p.add_argument("--workers", type=int, default=1, help="parallel requests (1 = one at a time)")
     args = p.parse_args()
 
     # 2. Create the model adapter
@@ -118,30 +131,20 @@ def main():
         out_dir = Path(str(out_dir) + "_1")
     out_dir.mkdir(parents=True)
 
-    # 4. Ask, time, clean, score and save, one sample at a time
+    # 4. Ask the model in parallel; clean, score and save in the main thread, in manifest order
     records = []
-    with open(out_dir / "predictions.jsonl", "w") as f:
-        for i, row in enumerate(rows, start=1):
-            image = Image.open(row["image"]).convert("RGB")
+    with ThreadPoolExecutor(max_workers=args.workers) as pool, \
+         open(out_dir / "predictions.jsonl", "w") as f:
+        answers = pool.map(lambda row: ask(model, row), rows)   # starts all requests
+        for i, (row, (raw, finish, latency)) in enumerate(zip(rows, answers), start=1):
             ref = row["normalized_label"]
-
-            start = time.perf_counter()                     # start the stopwatch
-            try:
-                raw = model.predict(image, ref=ref)
-            except Exception as e:                          # e.g. network error: score as empty
-                print(f"  error on {row['sample_id']}: {e}")
-                raw = ""
-            latency = time.perf_counter() - start           # stop the stopwatch
-
-            finish = getattr(model, "last_finish_reason", None)
             pred = "" if finish == "length" else clean_output(raw)
-
             record = {"sample_id": row["sample_id"], "ref": ref, "raw": raw, "pred": pred,
-                      "finish_reason": finish,
-                      "latency_s": round(latency, 3), **score(pred, ref)}
+                      "finish_reason": finish, "latency_s": round(latency, 3),
+                      **score(pred, ref)}
             records.append(record)
-            f.write(json.dumps(record) + "\n")              # saved immediately: a crash loses nothing
-            
+            f.write(json.dumps(record) + "\n")
+            f.flush()                                            # saved as we go
             if i % 50 == 0 or len(rows) <= 50:
                 print(f"  {i}/{len(rows)} done  ({latency:.1f}s)")
 
