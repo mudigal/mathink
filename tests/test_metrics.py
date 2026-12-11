@@ -56,12 +56,14 @@ def test_renders_and_clean():
     assert not renders(r"\frac{a}{b")                # missing closing brace
     assert not renders("")                           # empty string
     assert clean_output("$x^{2}$") == "x^{2}"
-
+    assert clean_output("$$x^{2}$$\n\n*(Note: something)*") == "x^{2}"
 
 def test_clean_output_preamble():
     assert clean_output("Here is the LaTeX: x^{2}") == "x^{2}"
     assert clean_output("The expression is: x+1") == "x+1"
     assert clean_output("```latex\nx^2\n```") == "x^2"
+    assert clean_output("The answer is: $x^2$") == "x^2"          # preamble + single $
+    assert clean_output(r"f: X \to Y") == r"f: X \to Y"           # real colon untouched
 
 
 def test_score_returns_all_keys():

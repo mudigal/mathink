@@ -58,7 +58,7 @@ def summarize(records):
     total_chars = sum(r["ref_len"] for r in records)
     summary["cer_corpus"] = round(total_edits / max(total_chars, 1), 4)
     summary["cer_median"] = round(statistics.median(r["cer"] for r in records), 4)
-
+    summary["truncated"] = round(sum(r.get("finish_reason") == "length" for r in records) / len(records), 4)
     return summary
 
 
@@ -133,14 +133,17 @@ def main():
                 raw = ""
             latency = time.perf_counter() - start           # stop the stopwatch
 
-            pred = clean_output(raw)
+            finish = getattr(model, "last_finish_reason", None)
+            pred = "" if finish == "length" else clean_output(raw)
+
             record = {"sample_id": row["sample_id"], "ref": ref, "raw": raw, "pred": pred,
+                      "finish_reason": finish,
                       "latency_s": round(latency, 3), **score(pred, ref)}
             records.append(record)
             f.write(json.dumps(record) + "\n")              # saved immediately: a crash loses nothing
-
-            if i % 50 == 0:
-                print(f"  {i}/{len(rows)} done")
+            
+            if i % 50 == 0 or len(rows) <= 50:
+                print(f"  {i}/{len(rows)} done  ({latency:.1f}s)")
 
     # 5. Summarise and save
     summary = summarize(records)

@@ -12,6 +12,7 @@ PROMPT = ("Transcribe the handwritten mathematical expression in this image "
 class Model:
     """The shape every adapter follows."""
     name = "base"
+    last_finish_reason = None
 
     def predict(self, image: Image.Image, ref: str | None = None) -> str:
         raise NotImplementedError      # each adapter must write its own version
@@ -61,7 +62,10 @@ class OpenAICompatModel(Model):
                 {"type": "text", "text": PROMPT},
             ]}],
         )
-        return response.choices[0].message.content or ""
+
+        choice = response.choices[0]
+        self.last_finish_reason = choice.finish_reason     # "stop" = finished, "length" = cut off
+        return choice.message.content or ""
 
 
 def get_model(kind, **kwargs):

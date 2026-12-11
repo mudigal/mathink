@@ -16,14 +16,16 @@ _mathtext = MathTextParser("path")   # LaTeX typesetter, created once and reused
 # --- 0. Clean the model's raw reply ---
 
 def clean_output(text: str) -> str:
-    """Remove wrapping that models add around the LaTeX: code fences, $ signs, preamble."""
+    """Extract the LaTeX from a model's reply."""
     text = text.strip()
-    text = re.sub(r"^`{3}[a-zA-Z]*\s*", "", text)    # opening code fence
-    text = re.sub(r"\s*`{3}$", "", text)              # closing code fence
-    text = re.sub(r"^(?:Here is[^:]*:|The LaTeX[^:]*:|The expression[^:]*:)\s*", "", text, flags=re.IGNORECASE)
-    text = text.strip().strip("$").strip()
+    m = re.search(r"\$\$(.+?)\$\$", text, re.S)          # 1. first $$...$$ block, if any
+    if m:
+        return m.group(1).strip()
+    text = re.sub(r"^`{3}[a-zA-Z]*\s*", "", text)         # 2. opening code fence
+    text = re.sub(r"\s*`{3}$", "", text)                  #    closing code fence
+    text = re.sub(r"^[A-Z][a-z]+(?: [A-Za-z]+)+\s*:\s*", "", text)   # 3. "Here is the LaTeX:"
+    text = text.strip().strip("$").strip()                # 4. single $ ... $
     return text
-
 
 # --- 1. Character error rate (CER): lower is better ---
 

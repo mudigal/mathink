@@ -73,3 +73,22 @@ def test_to_terminal_format():
     assert "test-model" in lines[2]
     # all lines should be the same width (right-justified columns)
     assert len(lines[0]) == len(lines[1]) == len(lines[2])
+
+
+def test_summarize_truncated_none():
+    # records without finish_reason (old format or oracle/fake)
+    s = summarize(_make_records())
+    assert s["truncated"] == 0.0
+
+
+def test_summarize_truncated_count():
+    records = [
+        {"cer": 0.0, "edits": 0, "ref_len": 5, "cer_raw": 0.0,
+         "exact": True, "norm_match": True, "sympy": True, "renders": True,
+         "latency_s": 0.1, "finish_reason": "stop"},
+        {"cer": 1.0, "edits": 5, "ref_len": 5, "cer_raw": 1.0,
+         "exact": False, "norm_match": False, "sympy": False, "renders": False,
+         "latency_s": 0.3, "finish_reason": "length"},
+    ]
+    s = summarize(records)
+    assert s["truncated"] == 0.5              # 1 of 2 truncated
