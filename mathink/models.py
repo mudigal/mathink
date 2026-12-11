@@ -36,11 +36,12 @@ class FakeModel(Model):
 class OpenAICompatModel(Model):
     """Any server that speaks the OpenAI chat API: vLLM, OpenAI and others."""
 
-    def __init__(self, model_id, base_url=None, api_key_env="OPENAI_API_KEY", temperature=0.0):
+    def __init__(self, model_id, base_url=None, api_key_env="OPENAI_API_KEY", temperature=0.0, max_tokens=1024):
         from openai import OpenAI
         self.name = model_id
         self.model_id = model_id
         self.temperature = temperature
+        self.max_tokens = max_tokens
         api_key = os.environ.get(api_key_env, "")
         # local servers (vLLM) don't need a real key; remote APIs do
         if not api_key and base_url is None:
@@ -54,7 +55,7 @@ class OpenAICompatModel(Model):
         response = self.client.chat.completions.create(
             model=self.model_id,
             temperature=self.temperature,    # 0 = always give the most likely answer
-            max_tokens=1024,                 # long enough for matrices and nested fractions
+            max_tokens=self.max_tokens,
             messages=[{"role": "user", "content": [
                 {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
                 {"type": "text", "text": PROMPT},

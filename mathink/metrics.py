@@ -128,9 +128,12 @@ def renders(pred: str) -> bool:
 
 def score(pred: str, ref: str) -> dict:
     """Run every metric and return the results as a dictionary."""
+    p, r = normalize(pred), normalize(ref)
     return {
-        "cer": cer(normalize(pred), normalize(ref)),   # main CER: ignores spacing and style
-        "cer_raw": cer(pred, ref),                     # strict CER, character for character
+        "cer": cer(p, r),                        # per-sample CER (normalized)
+        "edits": editdistance.eval(p, r),        # for corpus CER
+        "ref_len": len(r),                       # for corpus CER
+        "cer_raw": cer(pred, ref),
         "exact": exact_match(pred, ref),
         "norm_match": normalized_match(pred, ref),
         "sympy": sympy_equiv(pred, ref),

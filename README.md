@@ -14,19 +14,55 @@ bash scripts/get_data.sh       # download MathWriting dataset (~2.9 GB)
 uv run python scripts/build_manifests.py   # render PNGs + freeze splits
 ```
 
-## Evaluation
+## Setting baselines
 
-Run any model against a manifest:
+Three stages: sanity checks, a local baseline on your laptop, then full-precision models on a rented GPU.
+
+### Step 1: Sanity checks
+
+Verify the pipeline works end-to-end. No GPU or API key needed.
 
 ```bash
-# sanity checks (no GPU, no API key needed)
 uv run python -m mathink.evaluate --model oracle --manifest manifests/dev_300.jsonl
 uv run python -m mathink.evaluate --model fake   --manifest manifests/dev_300.jsonl
+```
 
-# real model via OpenAI-compatible API (vLLM, OpenAI, etc.)
+### Step 2: Local baseline (llama.cpp)
+
+Run a quantized model on CPU to get a real baseline before renting a GPU.
+
+```bash
+# install llama.cpp (macOS)
+brew install llama.cpp
+
+# start the server with a 4-bit Qwen2.5-VL-3B model
+llama-server -hf ggml-org/Qwen2.5-VL-3B-Instruct-GGUF --port 8080
+
+# run evaluation against dev_300
+uv run python -m mathink.evaluate --model openai-compat \
+    --model-id qwen2.5-vl-3b --base-url http://localhost:8080/v1 \
+    --manifest manifests/dev_300.jsonl
+
+# inspect the worst predictions
+uv run python scripts/worst.py qwen2.5-vl-3b 10
+```
+
+### Step 3: GPU baselines (session 4)
+
+Full-precision models on a rented GPU via vLLM. Run against `test_1k.jsonl` for the headline numbers.
+
+```bash
+# example: Qwen2.5-VL-3B full-precision via vLLM
+uv run python -m mathink.evaluate --model openai-compat \
+    --model-id Qwen/Qwen2.5-VL-3B-Instruct --base-url http://localhost:8000/v1 \
+    --manifest manifests/test_1k.jsonl
+
+# example: frontier API model
 uv run python -m mathink.evaluate --model openai-compat --model-id gpt-4o \
     --manifest manifests/test_1k.jsonl
 ```
+
+Key flags: `--limit N` for quick tests, `--temperature`, `--max-tokens` (default 1024), `--base-url` for local servers.
 
 Results (predictions, summary JSON, markdown table) are saved to `results/<model>/<timestamp>/`.
 
@@ -34,21 +70,28 @@ Results (predictions, summary JSON, markdown table) are saved to `results/<model
 
 | Metric | Meaning |
 |---|---|
-| CER ↓ | Character error rate on normalized LaTeX (primary metric) |
-| CER (raw) ↓ | Character error rate on raw LaTeX, before normalization |
+| CER ↓ | Corpus-level character error rate on normalized LaTeX (total edits / total ref chars — weights longer expressions more) |
+| CER (raw) ↓ | Per-sample average character error rate on raw LaTeX, before normalization |
 | Exact ↑ | Prediction matches reference exactly |
 | Normalized ↑ | Match after stripping spacing and style commands |
 | SymPy equiv. ↑ | Mathematically equivalent (with parse rate: share of samples where SymPy could parse the reference) |
 | Renders ↑ | Valid LaTeX (tested via matplotlib's mathtext — covers a subset of LaTeX) |
 
-### Baseline results (dev_300)
+The summary JSON also includes `cer_median` (median per-sample CER) for robustness against outliers.
+
+### Baseline results
+
+**dev_300 (local, steps 1–2):**
 
 | Model  |   n | CER ↓ | CER (raw) ↓ | Exact ↑ | Normalized ↑ | SymPy equiv. ↑ (parse rate) | Renders ↑ |
 |--------|----:|------:|------------:|--------:|--------------:|----------------------------:|----------:|
-| oracle | 300 | 0.000 |       0.000 | 100.0%  |        100.0% |                 100.0% (77%) |     87.3% |
-| fake   | 300 | 0.065 |       0.065 |   0.0%  |          0.0% |                  23.5% (77%) |     36.7% |
+| oracle                           | 300 | 0.000 |       0.000 | 100.0%  |        100.0% |                 100.0% (77%) |     87.3% |
+| fake                             | 300 | 0.065 |       0.065 |   0.0%  |          0.0% |                  23.5% (77%) |     36.7% |
+| Qwen2.5-VL-3B, 4-bit, llama.cpp | 300 | 0.486 |       1.081 |   0.7%  |         19.0% |                  32.2% (77%) |     93.7% |
 
-*Oracle returns the ground truth; fake drops the last character. Real-model results coming in session 4.*
+*Oracle returns the ground truth; fake drops the last character. The Qwen row is a 4-bit quantized model via llama.cpp on CPU — full-precision on GPU will score better.*
+
+**test_1k (GPU, step 3):** *coming in session 4*
 
 ## Dataset
 
@@ -83,8 +126,11 @@ mathink/
 manifests/            # frozen sample-ID lists (committed)
 data/                 # raw archives + rendered PNGs (git-ignored)
 results/              # summaries + tables committed; predictions git-ignored
-scripts/              # data download, manifest building, utilities
-tests/                # pytest tests for metrics and models
+scripts/
+  get_data.sh         # download MathWriting archives
+  build_manifests.py  # render PNGs + freeze train/dev/test splits
+  worst.py            # inspect worst predictions from a run
+tests/                # pytest tests for metrics, models, and evaluate
 ```
 
 ## License

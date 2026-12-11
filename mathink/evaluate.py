@@ -53,6 +53,12 @@ def summarize(records):
         "p50": times[len(times) // 2],                        # the middle value
         "p95": times[min(int(len(times) * 0.95), len(times) - 1)],
     }
+
+    total_edits = sum(r["edits"] for r in records)
+    total_chars = sum(r["ref_len"] for r in records)
+    summary["cer_corpus"] = round(total_edits / max(total_chars, 1), 4)
+    summary["cer_median"] = round(statistics.median(r["cer"] for r in records), 4)
+
     return summary
 
 
@@ -62,7 +68,7 @@ def to_markdown(model_name, s):
     sym_text = f"{sym['mean']:.1%} ({sym['parse_rate']:.0%})" if sym["mean"] is not None else "n/a"
     header = ("| Model | n | CER ↓ | CER (raw) ↓ | Exact ↑ | Normalized ↑ | SymPy equiv. ↑ (parse rate) "
               "| Renders ↑ | p50 latency |\n|---|---|---|---|---|---|---|---|---|\n")
-    row = (f"| {model_name} | {s['n']} | {s['cer']['mean']:.3f} | {s['cer_raw']['mean']:.3f} "
+    row = (f"| {model_name} | {s['n']} | {s['cer_corpus']:.3f} | {s['cer_raw']['mean']:.3f} "
            f"| {s['exact']['mean']:.1%} | {s['norm_match']['mean']:.1%} | {sym_text} | {s['renders']['mean']:.1%} "
            f"| {s['latency_s']['p50']:.2f}s |\n")
     return header + row
@@ -73,7 +79,7 @@ def to_terminal(model_name, s):
     sym = s["sympy"]
     sym_text = f"{sym['mean']:.1%} ({sym['parse_rate']:.0%})" if sym["mean"] is not None else "n/a"
     cols = ["Model", "n", "CER", "CER(raw)", "Exact", "Norm", "SymPy(parse%)", "Renders", "p50"]
-    vals = [model_name, str(s["n"]), f"{s['cer']['mean']:.3f}", f"{s['cer_raw']['mean']:.3f}",
+    vals = [model_name, str(s["n"]), f"{s['cer_corpus']:.3f}", f"{s['cer_raw']['mean']:.3f}",
             f"{s['exact']['mean']:.1%}", f"{s['norm_match']['mean']:.1%}", sym_text,
             f"{s['renders']['mean']:.1%}", f"{s['latency_s']['p50']:.2f}s"]
     widths = [max(len(c), len(v)) + 2 for c, v in zip(cols, vals)]
@@ -93,12 +99,14 @@ def main():
     p.add_argument("--manifest", required=True)
     p.add_argument("--limit", type=int, help="only the first N samples, for quick tests")
     p.add_argument("--temperature", type=float, default=0.0)
+    p.add_argument("--max-tokens", type=int, default=1024, help="max output tokens (default 1024)")
     args = p.parse_args()
 
     # 2. Create the model adapter
     if args.model == "openai-compat":
         model = get_model(args.model, model_id=args.model_id, base_url=args.base_url,
-                          api_key_env=args.api_key_env, temperature=args.temperature)
+                          api_key_env=args.api_key_env, temperature=args.temperature,
+                          max_tokens=args.max_tokens)
     else:
         model = get_model(args.model)
 

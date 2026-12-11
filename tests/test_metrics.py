@@ -66,7 +66,7 @@ def test_clean_output_preamble():
 
 def test_score_returns_all_keys():
     result = score("x^{2}", "x^{2}")
-    expected_keys = {"cer", "cer_raw", "exact", "norm_match", "sympy", "renders"}
+    expected_keys = {"cer", "edits", "ref_len", "cer_raw", "exact", "norm_match", "sympy", "renders"}
     assert set(result.keys()) == expected_keys
     assert result["cer"] == 0
     assert result["exact"] is True
