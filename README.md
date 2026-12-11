@@ -51,13 +51,16 @@ uv run python scripts/worst.py qwen2.5-vl-3b 10
 
 Full-precision models on a rented GPU via vLLM, or frontier API models. Run against `test_1k.jsonl` for the headline numbers.
 
-```bash
-# example: Qwen2.5-VL-3B full-precision via vLLM
-uv run python -m mathink.evaluate --model openai-compat \
-    --model-id Qwen/Qwen2.5-VL-3B-Instruct --base-url http://localhost:8000/v1 \
-    --manifest manifests/test_1k.jsonl
+The `baseline_gpu.sh` script handles everything — starts vLLM, waits for the model to load, runs eval, and cleans up:
 
-# example: frontier API model
+```bash
+# one command: start vLLM + evaluate Qwen2.5-VL-3B on test_1k
+./scripts/baseline_gpu.sh Qwen/Qwen2.5-VL-3B-Instruct
+
+# or specify a different manifest
+./scripts/baseline_gpu.sh Qwen/Qwen2.5-VL-3B-Instruct manifests/dev_300.jsonl
+
+# frontier API model (no vLLM needed)
 uv run python -m mathink.evaluate --model openai-compat --model-id gpt-4o \
     --manifest manifests/test_1k.jsonl
 ```
@@ -142,6 +145,7 @@ scripts/
   build_manifests.py  # render PNGs + freeze train/dev/test splits
   worst.py            # inspect worst predictions from a run
   rescore.py          # re-score a saved run after metrics/clean_output changes
+  baseline_gpu.sh     # start vLLM, evaluate a model, clean up
 tests/                # pytest tests for metrics, models, and evaluate
 ```
 
