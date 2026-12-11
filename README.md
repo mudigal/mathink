@@ -85,9 +85,9 @@ The summary JSON also includes `cer_median` (median per-sample CER) for robustne
 
 | Model | n | CER ↓ | CER (raw) ↓ | Exact ↑ | Normalized ↑ | SymPy equiv. ↑ (parse rate) | Renders ↑ | Run |
 |-------|--:|------:|------------:|--------:|--------------:|----------------------------:|----------:|-----|
-| oracle                           | 300 | 0.000 |       0.000 | 100.0% |        100.0% |                 100.0% (77%) |     87.3% | [results](results/oracle/2026-12-10_1412/) |
-| fake                             | 300 | 0.065 |       0.065 |   0.0% |          0.0% |                  23.5% (77%) |     36.7% | [results](results/fake/2026-12-10_1414/) |
-| Qwen2.5-VL-3B, 4-bit, llama.cpp | 300 | 0.431 |       1.054 |   0.7% |         19.0% |                  32.2% (77%) |     93.7% | [results](results/qwen2.5-vl-3b/2026-12-11_145817/) |
+| oracle                           | 300 | 0.000 |       0.000 | 100.0% |              100.0% |                        100.0% (77%) |     87.3% | [results](results/oracle/2026-12-10_1412/) |
+| fake                             | 300 | 0.065 |       0.065 |   0.0% |                0.0% |               23.5% (18–29%) (77%) |     36.7% | [results](results/fake/2026-12-10_1414/) |
+| Qwen2.5-VL-3B, 4-bit, llama.cpp | 300 | 0.431 |       1.054 |   0.7% |   19.0% (15–24%) |               32.2% (26–38%) (77%) |     93.7% | [results](results/qwen2.5-vl-3b/2026-12-11_145817/) |
 
 *Oracle returns the ground truth; fake drops the last character. The Qwen row is a 4-bit quantized model via llama.cpp on CPU — full-precision on GPU will score better.*
 
@@ -95,7 +95,7 @@ The summary JSON also includes `cer_median` (median per-sample CER) for robustne
 
 | Model | n | CER ↓ | CER (raw) ↓ | Exact ↑ | Normalized ↑ | SymPy equiv. ↑ (parse rate) | Renders ↑ | Run |
 |-------|--:|------:|------------:|--------:|--------------:|----------------------------:|----------:|-----|
-| Gemini 3.8 Flash | 1000 | 0.150 |       0.365 |   3.1% |         46.4% |                  59.5% (80%) |     93.7% | [results](results/gemini-3.8-flash/2026-12-11_151419/) |
+| Gemini 3.8 Flash | 1000 | 0.150 |       0.365 |   3.1% |   46.4% (43–50%) |               59.5% (56–63%) (80%) |     93.7% | [results](results/gemini-3.8-flash/2026-12-11_151419/) |
 
 ## Dataset
 
