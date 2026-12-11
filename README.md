@@ -47,9 +47,9 @@ uv run python -m mathink.evaluate --model openai-compat \
 uv run python scripts/worst.py qwen2.5-vl-3b 10
 ```
 
-### Step 3: GPU baselines (session 4)
+### Step 3: GPU baselines
 
-Full-precision models on a rented GPU via vLLM. Run against `test_1k.jsonl` for the headline numbers.
+Full-precision models on a rented GPU via vLLM, or frontier API models. Run against `test_1k.jsonl` for the headline numbers.
 
 ```bash
 # example: Qwen2.5-VL-3B full-precision via vLLM
@@ -62,7 +62,7 @@ uv run python -m mathink.evaluate --model openai-compat --model-id gpt-4o \
     --manifest manifests/test_1k.jsonl
 ```
 
-Key flags: `--limit N` for quick tests, `--temperature`, `--max-tokens` (default 1024), `--base-url` for local servers.
+Key flags: `--limit N` for quick tests, `--temperature`, `--max-tokens` (default 1024), `--base-url` for local servers, `--workers N` for parallel API requests.
 
 Results (predictions, summary JSON, markdown table) are saved to `results/<model>/<timestamp>/`.
 
@@ -129,7 +129,7 @@ mathink/
   evaluate.py         # evaluation runner: model × manifest → results
 manifests/            # frozen sample-ID lists (committed)
 data/                 # raw archives + rendered PNGs (git-ignored)
-results/              # summaries + tables committed; predictions git-ignored
+results/              # git-ignored; official runs force-added with all files
 scripts/
   get_data.sh         # download MathWriting archives
   build_manifests.py  # render PNGs + freeze train/dev/test splits
