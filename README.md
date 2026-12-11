@@ -104,8 +104,9 @@ Three baselines with different roles:
 
 | Model | n | CER ↓ | CER (raw) ↓ | Exact ↑ | Normalized ↑ | SymPy equiv. ↑ (parse rate) | Renders ↑ | Run |
 |-------|--:|------:|------------:|--------:|--------------:|----------------------------:|----------:|-----|
-| Gemini 3.8 Flash (API, ceiling)   | 1000 | 0.150 |       0.365 |   3.1% |   46.4% (43–50%) |               59.5% (56–63%) (80%) |     93.7% | [results](results/gemini-3.8-flash/2026-12-11_151419/) |
-| Qwen2.5-VL-3B, vLLM (starting line) | | | | | | | | *session 4* |
+| Gemini 3.8 Flash (API, ceiling)        | 1000 | 0.150 |       0.365 |   3.1% |   46.4% (43–50%) |               59.5% (56–63%) (80%) |     93.7% | [results](results/gemini-3.8-flash/2026-12-11_151419/) |
+| Qwen2.5-VL-7B, vLLM                   | 1000 | 0.304 |       0.822 |   0.8% |   24.3% (22–27%) |               34.0% (31–37%) (80%) |     97.9% | [results](results/Qwen__Qwen2.5-VL-7B-Instruct/2026-12-11_185104/) |
+| Qwen2.5-VL-3B, vLLM (starting line)   | 1000 | 0.368 |       1.157 |   0.5% |   17.8% (16–20%) |               26.6% (24–30%) (80%) |     97.8% | [results](results/Qwen__Qwen2.5-VL-3B-Instruct/2026-12-11_184616/) |
 
 ## Dataset
 

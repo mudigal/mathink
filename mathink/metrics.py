@@ -24,6 +24,12 @@ def clean_output(text: str) -> str:
     text = re.sub(r"^`{3}[a-zA-Z]*\s*", "", text)         # 2. opening code fence
     text = re.sub(r"\s*`{3}$", "", text)                  #    closing code fence
     text = re.sub(r"^[A-Z][a-z]+(?: [A-Za-z]+)+\s*:\s*", "", text)   # 3. "Here is the LaTeX:"
+
+    m = (re.match(r"^\\\[(.+?)\\\]", text, re.S)          # new: \[ ... \] at the start
+        or re.match(r"^\\\((.+?)\\\)", text, re.S))
+    if m:
+        return m.group(1).strip()
+
     text = text.strip().strip("$").strip()                # 4. single $ ... $
     return text
 

@@ -64,6 +64,9 @@ def test_clean_output_preamble():
     assert clean_output("```latex\nx^2\n```") == "x^2"
     assert clean_output("The answer is: $x^2$") == "x^2"          # preamble + single $
     assert clean_output(r"f: X \to Y") == r"f: X \to Y"           # real colon untouched
+    assert clean_output("\\[\nx^2\n\\]") == "x^2"
+    assert clean_output(r"\(a+b\)") == "a+b"
+    assert clean_output(r"\left[x\right]") == r"\left[x\right]"     # inner brackets untouched
 
 
 def test_score_returns_all_keys():

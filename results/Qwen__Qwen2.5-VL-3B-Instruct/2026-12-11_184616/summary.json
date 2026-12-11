@@ -1,0 +1,56 @@
+{
+  "n": 1000,
+  "cer": {
+    "mean": 0.413,
+    "ci95": [
+      0.3837,
+      0.4437
+    ]
+  },
+  "cer_raw": {
+    "mean": 1.1575,
+    "ci95": [
+      1.1133,
+      1.2048
+    ]
+  },
+  "exact": {
+    "mean": 0.005,
+    "ci95": [
+      0.001,
+      0.01
+    ]
+  },
+  "norm_match": {
+    "mean": 0.178,
+    "ci95": [
+      0.155,
+      0.202
+    ]
+  },
+  "renders": {
+    "mean": 0.978,
+    "ci95": [
+      0.969,
+      0.987
+    ]
+  },
+  "sympy": {
+    "mean": 0.2657,
+    "ci95": [
+      0.2356,
+      0.2957
+    ],
+    "parse_rate": 0.798
+  },
+  "latency_s": {
+    "p50": 0.476,
+    "p95": 0.813
+  },
+  "cer_corpus": 0.3682,
+  "cer_median": 0.3086,
+  "truncated": 0.0,
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "manifest": "manifests/test_1k.jsonl",
+  "temperature": 0.0
+}
