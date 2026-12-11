@@ -130,6 +130,7 @@ scripts/
   get_data.sh         # download MathWriting archives
   build_manifests.py  # render PNGs + freeze train/dev/test splits
   worst.py            # inspect worst predictions from a run
+  rescore.py          # re-score a saved run after metrics/clean_output changes
 tests/                # pytest tests for metrics, models, and evaluate
 ```
 
