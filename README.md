@@ -87,7 +87,7 @@ The summary JSON also includes `cer_median` (median per-sample CER) for robustne
 |--------|----:|------:|------------:|--------:|--------------:|----------------------------:|----------:|
 | oracle                           | 300 | 0.000 |       0.000 | 100.0%  |        100.0% |                 100.0% (77%) |     87.3% |
 | fake                             | 300 | 0.065 |       0.065 |   0.0%  |          0.0% |                  23.5% (77%) |     36.7% |
-| Qwen2.5-VL-3B, 4-bit, llama.cpp | 300 | 0.486 |       1.081 |   0.7%  |         19.0% |                  32.2% (77%) |     93.7% |
+| Qwen2.5-VL-3B, 4-bit, llama.cpp | 300 | 0.431 |       1.054 |   0.7%  |         19.0% |                  32.2% (77%) |     93.7% |
 
 *Oracle returns the ground truth; fake drops the last character. The Qwen row is a 4-bit quantized model via llama.cpp on CPU — full-precision on GPU will score better.*
 
