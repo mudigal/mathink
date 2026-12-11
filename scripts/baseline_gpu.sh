@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Usage: ./scripts/baseline_gpu.sh Qwen/Qwen2.5-VL-3B-Instruct [manifest]
+# Usage: ./scripts/baseline_gpu.sh Qwen/Qwen2.5-VL-3B-Instruct [manifest] [workers]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODEL="$1"
 MANIFEST="${2:-manifests/test_1k.jsonl}"
 PORT=8000
+WORKERS="${3:-16}"             # parallel requests; vLLM batches them on the GPU
 LOG="vllm_$(echo "$MODEL" | tr '/' '_').log"
 
 echo "Starting vLLM for $MODEL (log: $LOG)"
@@ -23,4 +24,4 @@ curl -sf http://localhost:$PORT/v1/models > /dev/null || { echo "Timed out"; tai
 
 uv run python -m mathink.evaluate --model openai-compat \
   --model-id "$MODEL" --base-url http://localhost:$PORT/v1 \
-  --manifest "$MANIFEST"
+  --manifest "$MANIFEST" --workers "$WORKERS"
