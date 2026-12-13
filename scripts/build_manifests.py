@@ -36,6 +36,7 @@ def build(split, n, out_name):
 build("test", 1000, "test_1k.jsonl")
 build("valid", 300, "dev_300.jsonl")
 build("test", None, "test_full.jsonl")
+build("valid", 1000, "dev_1k.jsonl")
 
 # record exactly how the images were made, and a fingerprint of each manifest
 meta = {"render": RENDER, "seed": SEED, "source": "MathWriting 2024 (CC BY-NC-SA 4.0)"}

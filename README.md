@@ -116,12 +116,13 @@ Each sample has a raw LaTeX label and a **normalized label** — the normalized 
 
 ### Frozen splits
 
-Three evaluation manifests (seed 42, committed in `manifests/`). Image paths in the manifests are relative to the repo root — run `build_manifests.py` to render the PNGs before evaluating.
+Four evaluation manifests (seed 42, committed in `manifests/`). Image paths in the manifests are relative to the repo root — run `build_manifests.py` to render the PNGs before evaluating.
 
 | Manifest | Source split | Samples | Purpose |
 |---|---|---|---|
 | `test_1k.jsonl` | test | 1,000 | Primary comparison set across all experiments |
-| `dev_300.jsonl` | valid | 300 | Prompt/parameter tuning only |
+| `dev_300.jsonl` | valid | 300 | Quick prompt/parameter tuning |
+| `dev_1k.jsonl` | valid | 1,000 | Larger tuning set (superset of dev_300) |
 | `test_full.jsonl` | test | all | Final headline number at project end |
 
 ## Tests

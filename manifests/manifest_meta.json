@@ -6,6 +6,7 @@
   },
   "seed": 42,
   "source": "MathWriting 2024 (CC BY-NC-SA 4.0)",
+  "dev_1k.jsonl": "6a38397a9a5d392c",
   "dev_300.jsonl": "88dede29f0275cc4",
   "test_1k.jsonl": "bc533d353911247e",
   "test_full.jsonl": "f0159ef0e1ec21ec"
