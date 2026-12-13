@@ -139,12 +139,14 @@ mathink/
   metrics.py          # scoring + normalization (CER, exact, normalized, SymPy, renders)
   models.py           # model adapters: oracle, fake, OpenAI-compatible
   evaluate.py         # evaluation runner: model × manifest → results
+  train_data.py       # SFT dataset + collate (masks prompt, trains on answer only)
 manifests/            # frozen sample-ID lists (committed)
 data/                 # raw archives + rendered PNGs (git-ignored)
 results/              # git-ignored; official runs force-added with all files
 scripts/
   get_data.sh         # download MathWriting archives
   build_manifests.py  # render PNGs + freeze train/dev/test splits
+  build_train_manifest.py  # build training manifest from human-written samples
   worst.py            # inspect worst predictions from a run
   rescore.py          # re-score a saved run after metrics/clean_output changes
   baseline_gpu.sh     # start vLLM, evaluate a model, clean up
