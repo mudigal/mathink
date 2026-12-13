@@ -108,6 +108,22 @@ Three baselines with different roles:
 | Qwen2.5-VL-7B, vLLM                   | 1000 | 0.304 |       0.822 |   0.8% |   24.3% (22–27%) |               34.0% (31–37%) (80%) |     97.9% | [results](results/Qwen__Qwen2.5-VL-7B-Instruct/2026-12-11_185104/) |
 | Qwen2.5-VL-3B, vLLM (starting line)   | 1000 | 0.368 |       1.157 |   0.5% |   17.8% (16–20%) |               26.6% (24–30%) (80%) |     97.8% | [results](results/Qwen__Qwen2.5-VL-3B-Instruct/2026-12-11_184616/) |
 
+## Fine-tuning
+
+LoRA fine-tune Qwen2.5-VL-3B on the human-written training set. One script handles training, merging, and evaluation:
+
+```bash
+# train on 10k samples, merge adapter, evaluate on dev_1k
+./scripts/sft_run.sh sft-10k 10000
+
+# or step by step
+uv run python scripts/train_sft.py --n-train 10000 --lora-r 16 --out checkpoints/sft-10k
+uv run python scripts/merge_lora.py checkpoints/sft-10k
+./scripts/baseline_gpu.sh checkpoints/sft-10k/merged manifests/dev_1k.jsonl
+```
+
+Key flags: `--lora-r` (rank, default 16), `--lr` (default 1e-4), `--epochs` (default 1), `--batch` (default 8), `--grad-accum` (default 4, effective batch 32), `--max-steps` (for smoke tests).
+
 ## Dataset
 
 MathWriting ([paper](https://arxiv.org/abs/2404.10690), [data](https://storage.googleapis.com/mathwriting_data/mathwriting-2024.tgz), [excerpt](https://storage.googleapis.com/mathwriting_data/mathwriting-2024-excerpt.tgz)) contains 230k human-written and ~400k synthetic handwritten math samples as online ink (stroke coordinates in InkML), not images. We rasterize them to PNGs before feeding them to a VLM.
@@ -150,7 +166,11 @@ scripts/
   worst.py            # inspect worst predictions from a run
   rescore.py          # re-score a saved run after metrics/clean_output changes
   baseline_gpu.sh     # start vLLM, evaluate a model, clean up
-tests/                # pytest tests for metrics, models, and evaluate
+  train_sft.py        # LoRA fine-tune Qwen2.5-VL-3B on handwritten math
+  merge_lora.py       # merge LoRA adapter back into base model
+  sft_run.sh          # train + merge + evaluate in one command
+tests/                # pytest tests for metrics, models, evaluate, and train_data
+checkpoints/          # training outputs (git-ignored)
 ```
 
 ## License

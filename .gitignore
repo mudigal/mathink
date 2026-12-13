@@ -6,6 +6,7 @@ dist/
 build/
 .env
 .DS_Store
+checkpoints/
 data/
 results/
 manifests/train_human.jsonl
