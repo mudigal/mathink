@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "accelerate>=1.16.0",
     "antlr4-python3-runtime==4.11",
     "datasets>=5.2.0",
     "editdistance>=0.8.1",
@@ -16,10 +17,13 @@ dependencies = [
     "numpy>=2.4.6",
     "openai>=3.66.0",
     "pandas>=3.1.2",
+    "peft>=0.22.0",
     "pillow>=13.0.0",
     "pytest>=9.2.0",
     "sympy>=1.14.0",
+    "torch>=2.15.0",
     "tqdm>=4.70.1",
+    "transformers>=5.27.1",
     "wandb>=0.31.3",
 ]
 
