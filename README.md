@@ -1,112 +1,73 @@
-# mathink
+# mathink — reading handwritten maths with a small vision-language model
 
-Benchmark for vision-language models on handwritten math recognition, built on the [MathWriting](https://arxiv.org/abs/2404.10690) dataset.
+Post-training a 3B-parameter vision-language model (Qwen2.5-VL-3B) to transcribe handwritten
+mathematical expressions into LaTeX, with a reusable evaluation harness and an on-device deployment.
 
-**Goal:** one command evaluates any VLM on a fixed test set and produces a results table.
+**Status:** Week 1 (baselines and evaluation harness) complete. Week 2 (supervised fine-tuning) in progress.
 
-## Setup
+## Results so far
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+Zero-shot baselines on `test_1k` (1,000 samples from the MathWriting test split, fixed seed 42):
 
-```bash
-uv sync                        # install dependencies from uv.lock
-bash scripts/get_data.sh       # download MathWriting dataset (~2.9 GB)
-uv run python scripts/build_manifests.py   # render PNGs + freeze splits
-```
+| Model | How it was run | CER ↓ | Normalized match ↑ | SymPy equivalence ↑ (parse rate) | Exact match ↑ | Renders ↑ |
+|---|---|---|---|---|---|---|
+| Qwen2.5-VL-3B-Instruct | vLLM, bf16 | 0.368 | 17.8% (16–20%) | 26.6% (24–30%) (80%) | 0.5% | 97.8% |
+| Qwen2.5-VL-7B-Instruct | vLLM, bf16 | 0.304 | 24.3% (22–27%) | 34.0% (31–37%) (80%) | 0.8% | 97.9% |
+| Gemini 3.8 Flash (ceiling) | API, max_tokens 4096 | 0.150 | 46.4% (43–50%) | 59.5% (56–63%) (80%) | 3.1% | 93.7% |
 
-## Setting baselines
+Runs: [`Qwen2.5-VL-3B`](results/Qwen__Qwen2.5-VL-3B-Instruct/2026-12-11_184616/),
+[`Qwen2.5-VL-7B`](results/Qwen__Qwen2.5-VL-7B-Instruct/2026-12-11_185104/),
+[`Gemini 3.8 Flash`](results/gemini-3.8-flash/2026-12-11_151419/).
 
-Three stages: sanity checks, a local baseline on your laptop, then full-precision models on a rented GPU.
+Local reference: Qwen2.5-VL-3B, 4-bit (llama.cpp on an M3 Pro), `dev_300`: CER 0.431, normalized match 19.0%,
+SymPy 32.2%, p50 latency 0.81 s per request.
 
-### Step 1: Sanity checks
+**Takeaways**
+- The untrained 3B model almost always writes valid LaTeX (98% renders); its weakness is reading the handwriting.
+- Going from 3B to 7B helps modestly (normalized match 17.8% → 24.3%). The frontier ceiling is far higher (46.4%).
+- Exact match is near zero for every model: none writes in the labels' compact style unprompted, which is why
+  normalized match and SymPy equivalence are the main metrics.
 
-Verify the pipeline works end-to-end. No GPU or API key needed.
+## Data
 
-```bash
-uv run python -m mathink.evaluate --model oracle --manifest manifests/dev_300.jsonl
-uv run python -m mathink.evaluate --model fake   --manifest manifests/dev_300.jsonl
-```
+[MathWriting](https://arxiv.org/abs/2404.10690) (Google, 2024): about 230k human-written and 400k synthetic
+handwritten expressions as online ink (InkML), with LaTeX labels. Licence: CC BY-NC-SA 4.0, so anything derived
+from it in this repo (rendered images, fine-tuned weights) is under the same licence.
 
-### Step 2: Local baseline (llama.cpp)
+- Ink is rendered to images with one fixed setting (height 128 px, padding 8, stroke width 4), recorded in
+  `manifests/manifest_meta.json`.
+- Evaluation sets are frozen as manifests with fingerprints in `manifest_meta.json`:
+  `test_1k` (comparison set), `test_full` (final headline, run once), `dev_300` and `dev_1k` (model selection;
+  `dev_1k` is a superset of `dev_300`). Training uses only the human-written train split; a check rejects any
+  test sample.
+- The manifests rebuild byte-for-byte on a fresh Linux GPU machine, confirming the sets are reproducible.
 
-Run a quantized model on CPU to get a real baseline before renting a GPU.
+## Evaluation harness
 
-```bash
-# install llama.cpp (macOS)
-brew install llama.cpp
+`mathink/` contains a model-agnostic harness: any OpenAI-compatible endpoint (vLLM, llama.cpp, Gemini, OpenAI)
+plugs in through one adapter.
 
-# start the server with a 4-bit Qwen2.5-VL-3B model
-llama-server -hf ggml-org/Qwen2.5-VL-3B-Instruct-GGUF --port 8080
-
-# run evaluation against dev_300
-uv run python -m mathink.evaluate --model openai-compat \
-    --model-id qwen2.5-vl-3b --base-url http://localhost:8080/v1 \
-    --manifest manifests/dev_300.jsonl
-
-# inspect the worst predictions
-uv run python scripts/worst.py qwen2.5-vl-3b 10
-```
-
-### Step 3: GPU baselines
-
-Full-precision models on a rented GPU via vLLM, or frontier API models. Run against `test_1k.jsonl` for the headline numbers.
-
-The `baseline_gpu.sh` script handles everything — starts vLLM, waits for the model to load, runs eval, and cleans up:
-
-```bash
-# one command: start vLLM + evaluate Qwen2.5-VL-3B on test_1k
-./scripts/baseline_gpu.sh Qwen/Qwen2.5-VL-3B-Instruct
-
-# or specify a different manifest
-./scripts/baseline_gpu.sh Qwen/Qwen2.5-VL-3B-Instruct manifests/dev_300.jsonl
-
-# frontier API model (no vLLM needed)
-uv run python -m mathink.evaluate --model openai-compat --model-id gpt-4o \
-    --manifest manifests/test_1k.jsonl
-```
-
-Key flags: `--limit N` for quick tests, `--temperature`, `--max-tokens` (default 1024), `--base-url` for local servers, `--workers N` for parallel API requests.
-
-Results (predictions, summary JSON, markdown table) are saved to `results/<model>/<timestamp>/`.
-
-### Metrics
-
-| Metric | Meaning |
+| Metric | Definition |
 |---|---|
-| CER ↓ | Corpus-level character error rate on normalized LaTeX (total edits / total ref chars — weights longer expressions more) |
-| CER (raw) ↓ | Per-sample average character error rate on raw LaTeX, before normalization |
-| Exact ↑ | Prediction matches reference exactly |
-| Normalized ↑ | Match after stripping spacing and style commands |
-| SymPy equiv. ↑ | Mathematically equivalent (with parse rate: share of samples where SymPy could parse the reference) |
-| Renders ↑ | Valid LaTeX (tested via matplotlib's mathtext — covers a subset of LaTeX) |
+| CER | Corpus character error rate on normalized LaTeX (total edits / total label characters) |
+| CER (raw) | The same, without normalization |
+| Exact match | Prediction identical to the normalized label |
+| Normalized match | Identical after removing spacing, sizing commands and single-character braces |
+| SymPy equivalence | Same mathematics according to SymPy; reported only where the label parses (parse rate shown) |
+| Renders | Prediction typesets with matplotlib (approximate validity check) |
 
-The summary JSON also includes `cer_median` (median per-sample CER) for robustness against outliers.
+Every run saves raw replies, cleaned predictions and per-sample scores (`predictions.jsonl`), so runs can be
+re-scored with `scripts/rescore.py` when scoring rules change, without calling the models again.
 
-### Baseline results
-
-**dev_300 (local, steps 1–2):**
-
-| Model | n | CER ↓ | CER (raw) ↓ | Exact ↑ | Normalized ↑ | SymPy equiv. ↑ (parse rate) | Renders ↑ | Run |
-|-------|--:|------:|------------:|--------:|--------------:|----------------------------:|----------:|-----|
-| oracle                           | 300 | 0.000 |       0.000 | 100.0% |              100.0% |                        100.0% (77%) |     87.3% | [results](results/oracle/2026-12-10_1412/) |
-| fake                             | 300 | 0.065 |       0.065 |   0.0% |                0.0% |               23.5% (18–29%) (77%) |     36.7% | [results](results/fake/2026-12-10_1414/) |
-| Qwen2.5-VL-3B, 4-bit, llama.cpp | 300 | 0.431 |       1.054 |   0.7% |   19.0% (15–24%) |               32.2% (26–38%) (77%) |     93.7% | [results](results/qwen2.5-vl-3b/2026-12-11_145817/) |
-
-*Oracle returns the ground truth; fake drops the last character. The Qwen row is a 4-bit quantized model via llama.cpp on CPU — an on-device reference point.*
-
-**test_1k (GPU, step 3):**
-
-Three baselines with different roles:
-
-- **Gemini 3.8 Flash (API)** — ceiling: best available accuracy, sets the target to close the gap against.
-- **Qwen2.5-VL-3B on vLLM** — starting line: the open model we'll improve in later sessions.
-- **Qwen2.5-VL-3B, 4-bit, llama.cpp** — on-device reference: already done in step 2 on dev_300.
-
-| Model | n | CER ↓ | CER (raw) ↓ | Exact ↑ | Normalized ↑ | SymPy equiv. ↑ (parse rate) | Renders ↑ | Run |
-|-------|--:|------:|------------:|--------:|--------------:|----------------------------:|----------:|-----|
-| Gemini 3.8 Flash (API, ceiling)        | 1000 | 0.150 |       0.365 |   3.1% |   46.4% (43–50%) |               59.5% (56–63%) (80%) |     93.7% | [results](results/gemini-3.8-flash/2026-12-11_151419/) |
-| Qwen2.5-VL-7B, vLLM                   | 1000 | 0.304 |       0.822 |   0.8% |   24.3% (22–27%) |               34.0% (31–37%) (80%) |     97.9% | [results](results/Qwen__Qwen2.5-VL-7B-Instruct/2026-12-11_185104/) |
-| Qwen2.5-VL-3B, vLLM (starting line)   | 1000 | 0.368 |       1.157 |   0.5% |   17.8% (16–20%) |               26.6% (24–30%) (80%) |     97.8% | [results](results/Qwen__Qwen2.5-VL-3B-Instruct/2026-12-11_184616/) |
+**Lessons from building it**
+- Output formats differ by model (`$...$`, `\[...\]`, `\(...\)`, trailing notes). A sanity check (7B scoring
+  below 3B, renders at 53%) exposed a missing extraction rule; after fixing it, all models were re-scored with
+  identical rules.
+- Replies cut off at the token limit count as no answer (CER capped at 1), so one runaway reply can't dominate the mean.
+- Small samples mislead: 20-sample runs overstated scores by up to 30 points. All reported numbers use 1,000
+  samples with bootstrap confidence intervals.
+- Reasoning models (Gemini) vary between runs even at temperature 0, so their numbers are reported with intervals.
+- Latency was measured with 16 concurrent requests; on-device latency (Week 5) is measured one request at a time.
 
 ## Fine-tuning
 
@@ -124,28 +85,27 @@ uv run python scripts/merge_lora.py checkpoints/sft-10k
 
 Key flags: `--lora-r` (rank, default 16), `--lr` (default 1e-4), `--epochs` (default 1), `--batch` (default 8), `--grad-accum` (default 4, effective batch 32), `--max-steps` (for smoke tests).
 
-## Dataset
-
-MathWriting ([paper](https://arxiv.org/abs/2404.10690), [data](https://storage.googleapis.com/mathwriting_data/mathwriting-2024.tgz), [excerpt](https://storage.googleapis.com/mathwriting_data/mathwriting-2024-excerpt.tgz)) contains 230k human-written and ~400k synthetic handwritten math samples as online ink (stroke coordinates in InkML), not images. We rasterize them to PNGs before feeding them to a VLM.
-
-Each sample has a raw LaTeX label and a **normalized label** — the normalized form is used for all scoring.
-
-### Frozen splits
-
-Four evaluation manifests (seed 42, committed in `manifests/`). Image paths in the manifests are relative to the repo root — run `build_manifests.py` to render the PNGs before evaluating.
-
-| Manifest | Source split | Samples | Purpose |
-|---|---|---|---|
-| `test_1k.jsonl` | test | 1,000 | Primary comparison set across all experiments |
-| `dev_300.jsonl` | valid | 300 | Quick prompt/parameter tuning |
-| `dev_1k.jsonl` | valid | 1,000 | Larger tuning set (superset of dev_300) |
-| `test_full.jsonl` | test | all | Final headline number at project end |
-
-## Tests
+## Reproducing
 
 ```bash
-uv run pytest tests/ -v
+uv sync
+./scripts/get_data.sh
+uv run python scripts/build_manifests.py      # rebuilds identical manifests
+uv run pytest
+# zero-shot baseline on a GPU machine (vLLM):
+./scripts/baseline_gpu.sh Qwen/Qwen2.5-VL-3B-Instruct manifests/test_1k.jsonl
 ```
+
+## Roadmap
+
+| Week | Focus | Status |
+|---|---|---|
+| 1 | Data pipeline, evaluation harness, zero-shot baselines | Done |
+| 2 | Supervised fine-tuning with LoRA: data-size and rank comparisons | In progress |
+| 3 | Reinforcement learning with a SymPy-verified reward | Planned |
+| 4 | Error taxonomy, slice analysis, LLM-as-judge calibration; harness as a package | Planned |
+| 5 | On-device deployment with MLX: quality vs latency vs memory | Planned |
+| 6 | Technical write-up, model card, demo | Planned |
 
 ## Project structure
 
@@ -173,9 +133,6 @@ tests/                # pytest tests for metrics, models, evaluate, and train_da
 checkpoints/          # training outputs (git-ignored)
 ```
 
-## License
+## Licence
 
-Dual-license structure:
-
-- **Code** (source, scripts, config): [MIT](https://opensource.org/licenses/MIT) or [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), at your option.
-- **Data and derived artifacts** (datasets, rendered images, model outputs, trained weights): [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Anything derived from MathWriting must carry the same license.
+Code: MIT. Data and derived artefacts (rendered images, fine-tuned weights): CC BY-NC-SA 4.0, following MathWriting.
