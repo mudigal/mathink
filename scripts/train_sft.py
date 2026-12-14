@@ -56,7 +56,7 @@ targs = TrainingArguments(
     activation_checkpointing_kwargs={"use_reentrant": False},
     logging_steps=10, eval_strategy="steps", eval_steps=200,
     save_strategy="steps", save_steps=500, save_total_limit=2,
-    dataloader_num_workers=os.cpu_count(),                               # images are drawn in parallel
+    dataloader_num_workers=min(16, os.cpu_count()),                               # images are drawn in parallel
     remove_unused_columns=False,                            # our collator needs the raw examples
     report_to="wandb", run_name=args.out.split("/")[-1],
 )

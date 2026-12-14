@@ -35,27 +35,30 @@ class InkDataset(Dataset):
 
 def make_collate(processor):
     """Build a function that turns a list of examples into one training batch."""
+    marker = processor.tokenizer.encode("<|im_start|>assistant\n", add_special_tokens=False)
+    m = len(marker)
+
+    def answer_start(ids):
+        ids = ids.tolist()
+        for j in range(len(ids) - m, -1, -1):          # search from the end
+            if ids[j:j + m] == marker:
+                return j + m
+        raise ValueError("assistant marker not found")
 
     def collate(batch):
-        full_texts, prompt_texts, images = [], [], []
+        texts, images = [], []
         for ex in batch:
             user = {"role": "user", "content": [{"type": "image"},
                                                  {"type": "text", "text": PROMPT}]}
             answer = {"role": "assistant", "content": [{"type": "text", "text": ex["label"]}]}
-            prompt_texts.append(processor.apply_chat_template([user], tokenize=False,
-                                                              add_generation_prompt=True))
-            full_texts.append(processor.apply_chat_template([user, answer], tokenize=False))
+            texts.append(processor.apply_chat_template([user, answer], tokenize=False))
             images.append([ex["image"]])
 
-        enc = processor(text=full_texts, images=images, return_tensors="pt", padding=True)
+        enc = processor(text=texts, images=images, return_tensors="pt", padding=True)
         labels = enc["input_ids"].clone()
         labels[enc["attention_mask"] == 0] = -100             # padding: don't train
-
-        prompts = processor(text=prompt_texts, images=images, return_tensors="pt", padding=True)
-        prompt_lengths = prompts["attention_mask"].sum(dim=1)
-        for i, n in enumerate(prompt_lengths):
-            labels[i, :n] = -100                                # image + prompt: don't train
-
+        for i in range(labels.shape[0]):
+            labels[i, :answer_start(enc["input_ids"][i])] = -100   # image + prompt: don't train
         enc["labels"] = labels
         return enc
 
