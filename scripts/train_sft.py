@@ -19,6 +19,7 @@ p.add_argument("--max-steps", type=int, default=-1, help="stop early (smoke test
 p.add_argument("--batch", type=int, default=8)
 p.add_argument("--grad-accum", type=int, default=4)      # effective batch = 8 x 4 = 32
 p.add_argument("--out", required=True)
+p.add_argument("--grad-ckpt", action="store_true", help="save memory, ~30% slower")
 args = p.parse_args()
 
 MODEL = "Qwen/Qwen2.5-VL-3B-Instruct"
@@ -38,6 +39,7 @@ train = InkDataset("manifests/train_human.jsonl", limit=args.n_train)
 dev = InkDataset("manifests/dev_300.jsonl")                 # for eval loss only
 
 import math
+import os
 steps_per_epoch = math.ceil(len(train) / (args.batch * args.grad_accum))
 total_steps = args.max_steps if args.max_steps > 0 else math.ceil(steps_per_epoch * args.epochs)
 warmup = max(1, int(0.03 * total_steps))                  # first 3% of steps: gentle warm-up
@@ -50,10 +52,11 @@ targs = TrainingArguments(
     learning_rate=args.lr, lr_scheduler_type="cosine", warmup_steps=warmup,
     num_train_epochs=args.epochs, max_steps=args.max_steps,
     bf16=True,
-    gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
+    activation_checkpointing=args.grad_ckpt,
+    activation_checkpointing_kwargs={"use_reentrant": False},
     logging_steps=10, eval_strategy="steps", eval_steps=200,
     save_strategy="steps", save_steps=500, save_total_limit=2,
-    dataloader_num_workers=8,                               # images are drawn in parallel
+    dataloader_num_workers=os.cpu_count(),                               # images are drawn in parallel
     remove_unused_columns=False,                            # our collator needs the raw examples
     report_to="wandb", run_name=args.out.split("/")[-1],
 )
