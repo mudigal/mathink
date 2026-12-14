@@ -37,12 +37,17 @@ model.print_trainable_parameters()
 train = InkDataset("manifests/train_human.jsonl", limit=args.n_train)
 dev = InkDataset("manifests/dev_300.jsonl")                 # for eval loss only
 
+import math
+steps_per_epoch = math.ceil(len(train) / (args.batch * args.grad_accum))
+total_steps = args.max_steps if args.max_steps > 0 else math.ceil(steps_per_epoch * args.epochs)
+warmup = max(1, int(0.03 * total_steps))                  # first 3% of steps: gentle warm-up
+
 targs = TrainingArguments(
     output_dir=args.out,
     per_device_train_batch_size=args.batch,
     per_device_eval_batch_size=args.batch,
     gradient_accumulation_steps=args.grad_accum,
-    learning_rate=args.lr, lr_scheduler_type="cosine", warmup_ratio=0.03,
+    learning_rate=args.lr, lr_scheduler_type="cosine", warmup_steps=warmup,
     num_train_epochs=args.epochs, max_steps=args.max_steps,
     bf16=True,
     gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
