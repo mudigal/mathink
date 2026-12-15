@@ -1,0 +1,56 @@
+{
+  "n": 1000,
+  "cer": {
+    "mean": 0.0519,
+    "ci95": [
+      0.0419,
+      0.0633
+    ]
+  },
+  "cer_raw": {
+    "mean": 0.0489,
+    "ci95": [
+      0.0394,
+      0.0597
+    ]
+  },
+  "exact": {
+    "mean": 0.762,
+    "ci95": [
+      0.736,
+      0.788
+    ]
+  },
+  "norm_match": {
+    "mean": 0.762,
+    "ci95": [
+      0.736,
+      0.788
+    ]
+  },
+  "renders": {
+    "mean": 0.86,
+    "ci95": [
+      0.838,
+      0.881
+    ]
+  },
+  "sympy": {
+    "mean": 0.805,
+    "ci95": [
+      0.776,
+      0.8327
+    ],
+    "parse_rate": 0.759
+  },
+  "latency_s": {
+    "p50": 0.332,
+    "p95": 0.603
+  },
+  "cer_corpus": 0.0446,
+  "cer_median": 0.0,
+  "truncated": 0.0,
+  "model": "checkpoints/sft-full-r64/merged",
+  "manifest": "manifests/dev_1k.jsonl",
+  "temperature": 0.0
+}
