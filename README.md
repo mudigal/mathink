@@ -1,7 +1,7 @@
 # mathink: reading handwritten maths with a small vision-language model
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
-[![Code: MIT/Apache-2.0](https://img.shields.io/badge/code-MIT%2FApache--2.0-green)](LICENSE-MIT)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE-MIT)
 [![Data: CC BY-NC-SA 4.0](https://img.shields.io/badge/data-CC%20BY--NC--SA%204.0-lightgrey)](LICENSE-CC-BY-NC-SA)
 
 Fine-tuning a 3-billion-parameter open vision-language model (Qwen2.5-VL-3B) to transcribe handwritten
@@ -213,5 +213,5 @@ checkpoints/          # training outputs (git-ignored)
 
 ## Licence
 
-- **Code** (source, scripts, config): [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+- **Code** (source, scripts, config): [MIT](LICENSE-MIT).
 - **Data and derived artefacts** (rendered images, model outputs, fine-tuned weights): [CC BY-NC-SA 4.0](LICENSE-CC-BY-NC-SA), following MathWriting.
