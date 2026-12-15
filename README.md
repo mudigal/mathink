@@ -42,7 +42,7 @@ Licence CC BY-NC-SA 4.0, which also applies to everything derived from it here (
 fine-tuned weights).
 
 - **Rendering:** strokes are drawn to images with one fixed setting (height 128 px, padding 8 px,
-  stroke width 3 px), recorded in `manifests/manifest_meta.json` and shared by training and evaluation.
+  stroke width 4 px), recorded in `manifests/manifest_meta.json` and shared by training and evaluation.
 - **Frozen evaluation sets** with fingerprints: `test_1k` (test split, used once for the final number),
   `dev_300` and `dev_1k` (validation split, for all model selection; `dev_1k` contains `dev_300`).
 - **Training data:** the human-written train split only, shuffled once with a fixed seed so that 10k,
@@ -98,8 +98,8 @@ After fine-tuning, exact and normalized match are identical: the model has learn
 
 ## Fine-tuning
 
-**Method:** LoRA (alpha = 2 × rank) on all attention and feed-forward layers, including the vision
-encoder's feed-forward layers; one epoch, learning rate 1e-4 with cosine schedule, effective batch 32,
+**Method:** LoRA (alpha = 2 × rank) on all attention projections and feed-forward gates
+(`q/k/v/o_proj`, `gate/up/down_proj`); one epoch, learning rate 1e-4 with cosine schedule, effective batch 32,
 bf16, one A100. Only the answer tokens are trained (a test verifies the masking). The adapter is merged
 into the base weights and served with vLLM through the same harness as the baselines. All choices
 below were made on `dev_1k`; the test set was used once, for the final model.
@@ -166,10 +166,8 @@ uv run pytest
 
 # on a GPU machine:
 ./scripts/baseline_gpu.sh Qwen/Qwen2.5-VL-3B-Instruct manifests/test_1k.jsonl   # zero-shot baseline
-./scripts/sft_run.sh sft-full 1000000                                           # train, merge, evaluate on dev_1k
+./scripts/sft_run.sh sft-full 1000000 64                                        # train (rank 64), merge, evaluate on dev_1k
 ```
-
-The final model uses rank 64 (`--lora-r 64` in `scripts/train_sft.py`).
 
 ## Next steps
 
@@ -194,16 +192,20 @@ data/                 # raw archives + rendered PNGs (git-ignored)
 results/              # git-ignored; official runs force-added with all files
 scripts/
   get_data.sh         # download MathWriting archives
+  setup.sh            # one-time project setup (uv sync + directories)
   build_manifests.py  # render PNGs + freeze train/dev/test splits
   build_train_manifest.py  # build training manifest from human-written samples
-  worst.py            # inspect worst predictions from a run
-  rescore.py          # re-score a saved run after metrics/clean_output changes
-  compare_runs.py     # paired bootstrap comparison of two runs
-  audit_overlap.py    # check label overlap between train and eval sets
   baseline_gpu.sh     # start vLLM, evaluate a model, clean up
   train_sft.py        # LoRA fine-tune Qwen2.5-VL-3B on handwritten math
   merge_lora.py       # merge LoRA adapter back into base model
   sft_run.sh          # train + merge + evaluate in one command
+  worst.py            # inspect worst predictions from a run
+  rescore.py          # re-score a saved run after metrics/clean_output changes
+  compare_runs.py     # paired bootstrap comparison of two runs
+  audit_overlap.py    # check label overlap between train and eval sets
+  plot_scaling.py     # generate data scaling chart
+  inspect_inkml.py    # debug tool: view InkML samples
+  render_samples.py   # render sample images for inspection
   pod_env.sh          # GPU pod environment setup
 tests/                # pytest tests for metrics, models, evaluate, and train_data
 checkpoints/          # training outputs (git-ignored)
