@@ -152,8 +152,58 @@ below were made on `dev_1k`; the test set was used once, for the final model.
 Models that never saw the training data score almost the same on both sets; only the fine-tuned model
 drops. This suggests MathWriting's validation split is closer to its training split than the test split
 is (for example through shared formulas or writers), which makes development-set numbers optimistic.
-The test-set numbers are the ones reported above. Measuring train/validation/test overlap is the first
-item of the error analysis below.
+The test-set numbers are the ones reported above.
+
+**Confirmed by measuring overlap:** 55.2% of `dev_1k` formulas also appear (written by someone else) in
+the training data, against 7.9% of `test_1k`. On formulas *not* in the training data, the model scores
+almost exactly the same on both sets (normalized match 64.3% on dev, 64.7% on test). The gap is
+explained by overlap, and the test number reflects generalisation to new formulas.
+
+## Error analysis
+
+**Format vs reading.** On `test_1k`, exact match rose from 0.5% to 65.9%, mostly from learning the labels'
+LaTeX style; normalized match rose from 17.8% to 65.9% and SymPy equivalence from 26.6% to 74.6%, which
+reflects genuinely better reading. After fine-tuning, exact and normalized match are identical.
+
+**Failure categories** (`dev_1k`, automatic, refined after manual review):
+
+| Category | Untrained 3B | Fine-tuned |
+|---|---|---|
+| Sub- and superscripts (structure) | 212 | 65 |
+| Fractions and roots | 155 | 53 |
+| Matrices, large operators | 178 | 32 |
+| Much too long or short | 72 | 1 |
+| All failures | 811 / 1000 | 238 / 1000 |
+
+Training removed almost all runaway or truncated outputs; structural errors (sub/superscripts, fractions)
+remain the largest automatic categories.
+
+**Manual review of 77 failures** of the final model, each judged on the 128 px image the model sees,
+with the original pen strokes re-rendered at 512 px where unclear:
+
+| Verdict | Share | Meaning |
+|---|---|---|
+| Model error | 21% | The image is clear and the label is right |
+| Ambiguous | 68% | The image supports the prediction or both readings |
+| Label error | 12% | The ink clearly shows something other than the label |
+
+- **Most remaining failures are not clear model mistakes.** Measured accuracy understates the model's
+  reading ability; 12% of reviewed failures are errors in the dataset's labels.
+- **Upper vs lower case is the largest single theme** (`a`/`A`, `v`/`V`, `ψ`/`Ψ`): about a quarter of
+  reviewed failures, and 7 of the 9 label errors. In handwriting, case often depends only on size
+  relative to neighbouring characters.
+- **31% of reviewed failures became readable at higher resolution**: tilde vs bar, small subscripts,
+  a `2` whose top hook disappears at 128 px. The detail is in the pen strokes but lost in rendering.
+- **Genuine model errors are mostly structural**: sub/superscript placement, missing or hallucinated
+  symbols.
+- Look-alike pairs (`ω`/`w`, `γ`/`r`, `1`/`l`) were all judged ambiguous; several cases could only be
+  resolved by comparing with other characters by the same writer.
+- The review sampled up to 25 failures per category, so shares describe the reviewed set, not exactly
+  all failures. Reviews are saved in `results/review.json`.
+
+**Metric limitations found:** notationally different but equivalent answers are penalised (e.g.
+`\Sigma_{i}` vs `\sum_{i}`, 1 of 1,000 samples), and the "renders" metric uses matplotlib's mathtext,
+which supports only part of LaTeX.
 
 ## Reproducing
 
@@ -171,10 +221,10 @@ uv run pytest
 
 ## Next steps
 
-- Error analysis: train/validation/test overlap, formula types (fractions, matrices, look-alike
-  symbols), the formulas Gemini gets right and mathink misses, and label errors found through
-  model disagreement.
-- Reinforcement learning with a reward verified by SymPy, targeting mathematical correctness directly.
+- Higher-resolution rendering (256 px), motivated by the 31% of reviewed failures that are readable
+  at higher resolution; compared against the current model on the same test set.
+- Reinforcement learning with a reward verified by SymPy, targeting the structural errors that remain.
+- A case-insensitive diagnostic metric, to measure how much accuracy is lost to upper/lower-case confusion.
 - An LLM-as-judge calibrated against human labels.
 - On-device deployment with MLX: quality vs latency vs memory at different quantization levels.
 
@@ -203,6 +253,10 @@ scripts/
   rescore.py          # re-score a saved run after metrics/clean_output changes
   compare_runs.py     # paired bootstrap comparison of two runs
   audit_overlap.py    # check label overlap between train and eval sets
+  overlap.py          # measure formula overlap between splits
+  error_categories.py # automatic failure categorisation
+  review_summary.py   # summarise manual review verdicts
+  show_ink.py         # render ink at multiple resolutions for review
   plot_scaling.py     # generate data scaling chart
   inspect_inkml.py    # debug tool: view InkML samples
   render_samples.py   # render sample images for inspection

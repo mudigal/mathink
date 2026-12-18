@@ -1,0 +1,621 @@
+{
+  "run": "checkpoints__sft-full-r64__merged/2026-12-15_164408",
+  "reviews": [
+    {
+      "sample_id": "07816aacbe22baae",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "07ba6accee17586b",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "0f1b2e0596c19c26",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "1826eaa40be24315",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "1b5cbe55ac5b569c",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "1d24e2b0cac252d1",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "216162cc1afd8be4",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "25c67e61a3f9cd17",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": "case: n written, N labelled"
+    },
+    {
+      "sample_id": "27a1bd67eb88da86",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "36beadd8f975b471",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": "case: ψ written, Ψ labelled"
+    },
+    {
+      "sample_id": "382574fb6cccc3bc",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "3991e41ca52d3236",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": "case: a written, A labelled"
+    },
+    {
+      "sample_id": "39faf8ce316d6191",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "3e5b2e0fd505d961",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "same maths, different notation",
+      "note": "Σ vs \\sum: visually identical; prediction is the more standard LaTeX"
+    },
+    {
+      "sample_id": "41cf38c60c14ccbc",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "460c8b387486964b",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": "case: a written, A labelled"
+    },
+    {
+      "sample_id": "491a9d34e4e25aa6",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": "case: a,m written, A,M labelled"
+    },
+    {
+      "sample_id": "52a229183b034f7f",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": "u and v seems to be very similar - resolution might help"
+    },
+    {
+      "sample_id": "56ebf34c545bc35f",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "6397633ab01bc9eb",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "one or two symbols misread, elsewhere",
+      "note": "n written, K labelled"
+    },
+    {
+      "sample_id": "63b75e98c549c65d",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "69640387b7f08f6c",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "model error",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "74366ae795e95a2a",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "7bee857cd04882d6",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "model error",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "85064738ff81ab97",
+      "auto_category": "one or two symbols misread, elsewhere",
+      "verdict": "model error",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, elsewhere",
+      "note": ""
+    },
+    {
+      "sample_id": "0dc4e90870751f43",
+      "auto_category": "sub- and superscripts",
+      "verdict": "model error",
+      "resolution_helps": true,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "1080be6dd6bec0ad",
+      "auto_category": "sub- and superscripts",
+      "verdict": "model error",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, in sub/superscript",
+      "note": "Case: u labelled and written but model took it as U, and also model couldnt read xi properly"
+    },
+    {
+      "sample_id": "14da60279d68906f",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "27718a69a0b3e905",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": "case: X written, x labelled, also model wrote a as subscript but its not"
+    },
+    {
+      "sample_id": "2e3932796d88ae68",
+      "auto_category": "sub- and superscripts",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "32028679be2cf633",
+      "auto_category": "sub- and superscripts",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "3469a95f6ae4d3d2",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "0f569e175f9cc274",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "11d35fed84aa65b5",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "151314a76e251afa",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "173dfcd394b2d782",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "1912b72a8d9b769b",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "1e561a391b33f0a6",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "297e760f321e75a9",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "3289b09b32b6ea4e",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "35c91c402ae92f3b",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "39af59fa7f5433d8",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "3ae2a953c8b0d893",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "3c592b2c054f3a18",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "40f7445bea608c6a",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "45d0667bcde3e896",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case"
+    },
+    {
+      "sample_id": "4f88d73d126aedd7",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case: V and v is always a challenge"
+    },
+    {
+      "sample_id": "66acffa17b9935ba",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case: s and S "
+    },
+    {
+      "sample_id": "6d0b4be7b8f8f02f",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case O and o"
+    },
+    {
+      "sample_id": "717dfcfc09d7cc8e",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case k and K"
+    },
+    {
+      "sample_id": "71e5e8faaeb37508",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case: Y and y"
+    },
+    {
+      "sample_id": "73ee494ce5d1d258",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case x and X"
+    },
+    {
+      "sample_id": "751b37cc068a1d1b",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case v and V"
+    },
+    {
+      "sample_id": "8abed432807dfa0c",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "9e37d6916f565bf1",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": ""
+    },
+    {
+      "sample_id": "a026c66c9d8645fe",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case c and C"
+    },
+    {
+      "sample_id": "a79d730f6ce6e9d7",
+      "auto_category": "look-alike symbols only",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "case: v and V"
+    },
+    {
+      "sample_id": "3a3abf4b15e3d242",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "3e04046b4ebbbeb9",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "look-alike symbols only",
+      "note": "prime and 1"
+    },
+    {
+      "sample_id": "42accee0d4ce2b98",
+      "auto_category": "sub- and superscripts",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": "overline is not written"
+    },
+    {
+      "sample_id": "52cc32a153c13c26",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "one or two symbols misread, in sub/superscript",
+      "note": ""
+    },
+    {
+      "sample_id": "573ed8145e2da6ff",
+      "auto_category": "sub- and superscripts",
+      "verdict": "model error",
+      "resolution_helps": true,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "5be9dcb869e32a3f",
+      "auto_category": "sub- and superscripts",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "613b08e1435d49b8",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "614ff7b80bf0830e",
+      "auto_category": "sub- and superscripts",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": "Vdash and models"
+    },
+    {
+      "sample_id": "627de29874bf3f86",
+      "auto_category": "sub- and superscripts",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "63d867d18a42526c",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "6415181e9f7c0194",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": "|| (or) vs parallel"
+    },
+    {
+      "sample_id": "687df5626fb71871",
+      "auto_category": "sub- and superscripts",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "73aa01549b8ec3ee",
+      "auto_category": "sub- and superscripts",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "sub- and superscripts",
+      "note": ""
+    },
+    {
+      "sample_id": "00ed2238753c9850",
+      "auto_category": "same maths, different notation",
+      "verdict": "ambiguous",
+      "resolution_helps": true,
+      "category": "same maths, different notation",
+      "note": ""
+    },
+    {
+      "sample_id": "13b084e928e7da71",
+      "auto_category": "same maths, different notation",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "same maths, different notation",
+      "note": "case: p vs P"
+    },
+    {
+      "sample_id": "1ce221cc6281ca96",
+      "auto_category": "same maths, different notation",
+      "verdict": "ambiguous",
+      "resolution_helps": false,
+      "category": "same maths, different notation",
+      "note": "long right arrow vs right arrow"
+    },
+    {
+      "sample_id": "21dd8f156f46de6d",
+      "auto_category": "same maths, different notation",
+      "verdict": "label error",
+      "resolution_helps": false,
+      "category": "fractions and roots",
+      "note": ""
+    },
+    {
+      "sample_id": "3863d80042285c0b",
+      "auto_category": "same maths, different notation",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "same maths, different notation",
+      "note": ""
+    },
+    {
+      "sample_id": "3d16d5e0c963b3c7",
+      "auto_category": "same maths, different notation",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "other",
+      "note": "missing symbol - comma"
+    },
+    {
+      "sample_id": "3eb5b4c681357b95",
+      "auto_category": "same maths, different notation",
+      "verdict": "model error",
+      "resolution_helps": false,
+      "category": "other",
+      "note": "hallucinated 3"
+    }
+  ]
+}
