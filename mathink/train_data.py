@@ -4,21 +4,33 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset
 
+from mathink import render
 from mathink.ink import read_inkml, rasterize
 from mathink.models import PROMPT
 
-# Use exactly the rendering settings the test images were made with
-RENDER = json.load(open("manifests/manifest_meta.json"))["render"]
+
+def render_settings(profile=None):
+    """Rendering settings for training; must match how that profile's evaluation images were made."""
+    settings = render.settings(profile)
+    recorded = json.load(open(render.meta_path(profile)))["render"]
+    assert settings == recorded, (f"render profile {profile or render.current()} is {settings}, "
+                                  f"but its evaluation images were made with {recorded}")
+    return settings
 
 
 class InkDataset(Dataset):
     """Reads a manifest; draws the image from InkML, or loads a ready PNG."""
 
-    def __init__(self, manifest, limit=None):
+    def __init__(self, manifest, limit=None, profile=None):
         with open(manifest) as f:
             self.rows = [json.loads(line) for line in f]
         if limit:
             self.rows = self.rows[:limit]
+        self.render = render_settings(profile)
+        # rows with a ready-made image ignore the render profile, so check they were drawn with it
+        if self.rows and "image" in self.rows[0] and self.rows[0].get("height") != self.render["height"]:
+            raise ValueError(f"{manifest} has {self.rows[0].get('height')} px images, "
+                             f"but render profile needs {self.render['height']} px")
 
     def __len__(self):
         return len(self.rows)
@@ -29,7 +41,7 @@ class InkDataset(Dataset):
             image = Image.open(r["image"]).convert("RGB")
         else:
             _, strokes = read_inkml(r["inkml"])
-            image = rasterize(strokes, **RENDER)
+            image = rasterize(strokes, **self.render)
         return {"image": image, "label": r["normalized_label"]}
 
 

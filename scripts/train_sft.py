@@ -20,7 +20,11 @@ p.add_argument("--batch", type=int, default=8)
 p.add_argument("--grad-accum", type=int, default=4)      # effective batch = 8 x 4 = 32
 p.add_argument("--out", required=True)
 p.add_argument("--grad-ckpt", action="store_true", help="save memory, ~30% slower")
+p.add_argument("--render", default=None, help="render profile, e.g. h256 (default: $MATHINK_RENDER or h128)")
 args = p.parse_args()
+from mathink import render
+args.render = args.render or render.current()
+print(f"Render profile: {args.render} {render.settings(args.render)}")
 
 MODEL = "Qwen/Qwen2.5-VL-3B-Instruct"
 processor = AutoProcessor.from_pretrained(MODEL)
@@ -35,8 +39,9 @@ lora = LoraConfig(r=args.lora_r, lora_alpha=2 * args.lora_r, lora_dropout=0.05,
 model = get_peft_model(model, lora)
 model.print_trainable_parameters()
 
-train = InkDataset("manifests/train_human.jsonl", limit=args.n_train)
-dev = InkDataset("manifests/dev_300.jsonl")                 # for eval loss only
+# one training manifest for all render profiles: its rows hold InkML only, drawn on the fly
+train = InkDataset("manifests/train_human.jsonl", limit=args.n_train, profile=args.render)
+dev = InkDataset(render.manifest("dev_300", args.render), profile=args.render)   # for eval loss only
 
 import math
 import os
